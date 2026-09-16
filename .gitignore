@@ -11,6 +11,7 @@ env/
 
 # COMET run artifacts
 gcmc_run.log
+comet_run.log
 examples/output/
 build/
 cycles/

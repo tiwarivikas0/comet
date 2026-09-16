@@ -27,7 +27,7 @@ kB_eV = 8.617333262145e-5  # Boltzmann constant in eV/K
 
 def setup_logging() -> logging.Logger:
     """
-    Configure and return a logger that writes DEBUG-level messages to the file 'gcmc_run.log'
+    Configure and return a logger that writes DEBUG-level messages to the file 'comet_run.log'
     and INFO-level messages to the console. All log entries exclude timestamps.
 
     Returns:
@@ -40,7 +40,7 @@ def setup_logging() -> logging.Logger:
     formatter = logging.Formatter("%(levelname)s: %(message)s")
 
     # File handler (DEBUG+)
-    fh = logging.FileHandler("gcmc_run.log", mode="w")
+    fh = logging.FileHandler("comet_run.log", mode="w")
     fh.setLevel(logging.DEBUG)
     fh.setFormatter(formatter)
     log.addHandler(fh)

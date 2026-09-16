@@ -67,6 +67,16 @@ def _log_run_header(config: RunConfig) -> None:
             f"{config.orca_method}/{config.orca_basis}, nprocs={config.orca_nprocs}, "
             f"charge={config.orca_charge}, mult={config.orca_mult}"
         )
+    if config.pyace is not None:
+        settings["PyACE basis"] = config.pyace.basis_set
+        settings["PyACE device"] = "cpu"
+    if config.franken is not None:
+        settings["Franken model"] = config.franken.model_path
+        settings["Franken device"] = config.franken.device
+        settings["Franken weight"] = config.franken.rf_weight_id
+    if config.nequip is not None:
+        settings["NequIP model"] = config.nequip.model_path
+        settings["NequIP device"] = config.nequip.device
     if config.md is not None:
         settings["MD cycles"] = config.md.n_cycles
         settings["MD steps/cycle"] = f"{config.md.md_steps} x {config.md.timestep_fs} fs"
@@ -84,7 +94,7 @@ def run(config_path: str) -> int:
     Returns:
         int: Process-style exit status (0 on success, 1 on a setup failure).
     """
-    setup_logging()  # attach handlers / create gcmc_run.log now, not at import
+    setup_logging()  # attach handlers / create comet_run.log now, not at import
     config = load_run_config(config_path)
     log_banner("GCMC pressure control")
     if config.seed is not None:
@@ -114,7 +124,7 @@ def cycle(config_path: str) -> int:
     """Alternate GCMC and ASE-MD in one process (no external MD engine).
 
     Requires an ``md:`` block in the configuration and a backend that can
-    provide MD forces (currently ``mace``). Each cycle runs the GCMC loop,
+    provide MD forces (``mace``, ``nequip``, ``franken``, or ``pyace``). Each cycle runs the GCMC loop,
     then an MD segment on slab+gas with the same calculator, re-partitions by
     molecule COM, and writes a ``cycle_<i>.lammpsdata`` checkpoint.
 
@@ -142,7 +152,7 @@ def cycle(config_path: str) -> int:
     if backend.calculator_factory is None:
         logger.critical(
             "comet cycle requires a backend with MD forces; "
-            "backend %r provides none (use energy_backend: mace)",
+            "backend %r provides none (use a force-capable backend)",
             backend.name,
         )
         return 1

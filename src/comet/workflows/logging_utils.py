@@ -76,7 +76,7 @@ def log_settings(pairs: dict) -> None:
 
 def setup_logging() -> logging.Logger:
     """
-    Configure and return a logger that writes DEBUG-level messages to the file 'gcmc_run.log'
+    Configure and return a logger that writes INFO-level messages to the file 'comet_run.log'
     and INFO-level messages to the console. All log entries exclude timestamps.
 
     The same handlers are attached to BOTH the workflow logger ("gcmc") and the
@@ -86,7 +86,7 @@ def setup_logging() -> logging.Logger:
     previously they propagated to the handler-less root logger and were lost.
 
     Safe to call more than once per process: handlers (and therefore the
-    'gcmc_run.log' file) are created only on the first call. This is invoked from
+    'comet_run.log' file) are created only on the first call. This is invoked from
     `run()` rather than at import time so merely importing the package does not
     create a log file.
 
@@ -97,6 +97,10 @@ def setup_logging() -> logging.Logger:
     pkg = logging.getLogger("comet")
     gcmc.setLevel(logging.DEBUG)
     pkg.setLevel(logging.DEBUG)
+    # Optional calculators (notably PyACE) may configure the root logger.
+    # Our own handlers already emit these records; avoid duplicate console lines.
+    gcmc.propagate = False
+    pkg.propagate = False
 
     # Already configured (e.g. a previous run() in this process) — don't add
     # duplicate handlers or truncate the existing log; just make sure the
@@ -112,7 +116,7 @@ def setup_logging() -> logging.Logger:
 
     # File handler (INFO+; per-step DEBUG detail is omitted for a clean
     # narrative log — lower this to DEBUG when troubleshooting)
-    fh = logging.FileHandler("gcmc_run.log", mode="w")
+    fh = logging.FileHandler("comet_run.log", mode="w")
     fh.setLevel(logging.INFO)
     fh.setFormatter(formatter)
 

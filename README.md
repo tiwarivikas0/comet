@@ -28,6 +28,8 @@ General features:
 ```bash
 pip install -e .          # ORCA backend only
 pip install -e ".[mace]"  # + MACE backend (mace-torch)
+pip install -e ".[nequip]" # + compiled NequIP / Allegro models
+pip install -e ".[franken]" # + Franken checkpoints
 ```
 
 ## Quickstart
@@ -56,7 +58,7 @@ The configuration is a single YAML file (see the examples for annotated
 versions). The essentials:
 
 ```yaml
-energy_backend: mace            # or orca
+energy_backend: mace            # or orca; see below for other potentials
 model_dir: path/to/mace.model
 restart_path: seed.lammpsdata   # LAMMPS data file (slab + gas)
 elements: [Fe, N, H]            # LAMMPS atom-type order
@@ -79,7 +81,7 @@ seed: 42                        # reproducible runs (omit for independent runs)
 
 Each run produces:
 
-- `gcmc_run.log`: a run log reporting the per-species convergence status and a final PRESSURE CONTROL SUMMARY, including the final and requested pressure for each species.
+- `comet_run.log`: a run log reporting the per-species convergence status and a final PRESSURE CONTROL SUMMARY, including the final and requested pressure for each species.
 - `initial.lammpsdata`: the pressure-controlled structure written in LAMMPS data format. In the hybrid GCMC/MD workflow presented in the paper, molecular dynamics is performed with the external LAMMPS (https://docs.lammps.org) engine, and this file serves as the input structure for the subsequent MD stage.
 - `mc_cycle.extxyz`: the trajectory of the gas-box configuration over the GCMC cycle.
 
@@ -92,3 +94,50 @@ python -m pytest tests/
 ## Authors
 
 Giulia M. Bovolenta
+
+## NequIP / Allegro potentials
+
+Use `energy_backend: nequip` for either model family, replacing `model_dir` with:
+
+```yaml
+nequip:
+  model_path: path/to/model.nequip.pt2
+  device: cuda  # match the model compilation device
+  chemical_species_to_atom_type_map: {Fe: Fe, N: N, H: H}
+```
+
+Both GCMC (`comet run`) and ASE MD cycling (`comet cycle`, with an `md:` block)
+are supported. See [the NequIP example](examples/nequip/README.md) for model
+compilation, units, dependencies, a full configuration, and a validation script.
+Existing MACE and ORCA configurations are unchanged.
+
+## Franken potentials
+
+Select `energy_backend: franken` and replace `model_dir` with:
+
+```yaml
+franken:
+  model_path: path/to/franken_best_ckpt.pt
+  device: cuda
+  # rf_weight_id: 0
+```
+
+GCMC and ASE MD cycling are supported. See [the Franken example](examples/franken/README.md)
+for dependencies, checkpoint compatibility, configuration, and numerical validation.
+The default workflow log is now `comet_run.log` (formerly `gcmc_run.log`), for all backends.
+
+## ACE / PyACE potentials
+
+Select `energy_backend: pyace` and replace `model_dir` with:
+
+```yaml
+pyace:
+  basis_set: path/to/potential.yaml
+  fast_nl: false
+```
+
+This CPU backend supports GCMC and ASE MD. Install ICAMS PyACE separately,
+then install COMET in the same environment using `python -m pip install -e .`.
+See [the PyACE example](examples/pyace/README.md) for installation, basis formats,
+configuration, and numerical validation. COMET supports Python >=3.9; optional
+ML packages may require newer Python versions.

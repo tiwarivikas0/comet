@@ -1,4 +1,4 @@
-"""Module loggers under the `comet` namespace must reach gcmc_run.log.
+"""Module loggers under the `comet` namespace must reach comet_run.log.
 
 Regression test: spectator warnings (comet.system.molecules) and backend info
 (comet.potentials.mace) were silently dropped because setup_logging only
@@ -17,6 +17,7 @@ from comet.workflows.logging_utils import setup_logging
 def _reset_handlers():
     for name in ("gcmc", "comet"):
         log = logging.getLogger(name)
+        log.propagate = True
         for handler in list(log.handlers):
             log.removeHandler(handler)
             handler.close()
@@ -27,13 +28,14 @@ def test_package_module_loggers_reach_log_file(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     try:
         setup_logging()
+        assert not (tmp_path / "gcmc_run.log").exists()
         logging.getLogger("gcmc").info("workflow line")
         logging.getLogger("comet.system.molecules").warning("spectator fragment test")
         logging.getLogger("comet.potentials.mace").info("device line test")
 
         for handler in logging.getLogger("gcmc").handlers:
             handler.flush()
-        text = (tmp_path / "gcmc_run.log").read_text()
+        text = (tmp_path / "comet_run.log").read_text()
     finally:
         _reset_handlers()
 
@@ -65,7 +67,7 @@ def test_info_lines_have_no_level_prefix_warnings_keep_it(tmp_path, monkeypatch)
         logging.getLogger("gcmc").warning("warned line")
         for handler in logging.getLogger("gcmc").handlers:
             handler.flush()
-        text = (tmp_path / "gcmc_run.log").read_text()
+        text = (tmp_path / "comet_run.log").read_text()
     finally:
         _reset_handlers()
 
@@ -85,7 +87,7 @@ def test_banner_contains_author_and_version_no_quote(tmp_path, monkeypatch):
         log_banner("GCMC pressure control")
         for handler in logging.getLogger("gcmc").handlers:
             handler.flush()
-        text = (tmp_path / "gcmc_run.log").read_text()
+        text = (tmp_path / "comet_run.log").read_text()
     finally:
         _reset_handlers()
 
@@ -112,7 +114,7 @@ def test_species_status_lines_use_check_and_bold_dash(tmp_path, monkeypatch):
         )
         for handler in logging.getLogger("gcmc").handlers:
             handler.flush()
-        text = (tmp_path / "gcmc_run.log").read_text()
+        text = (tmp_path / "comet_run.log").read_text()
     finally:
         _reset_handlers()
 
@@ -121,3 +123,27 @@ def test_species_status_lines_use_check_and_bold_dash(tmp_path, monkeypatch):
     assert lines["N2"].endswith("━") and "N = 6/4" in lines["N2"]
     assert "Δμ" in lines["H2"]
     assert lines["CO2"].strip() == "CO2: frozen"
+
+
+def test_root_handler_does_not_duplicate_comet_output(tmp_path, monkeypatch):
+    import io
+
+    _reset_handlers()
+    monkeypatch.chdir(tmp_path)
+    stream = io.StringIO()
+    root_handler = logging.StreamHandler(stream)
+    root = logging.getLogger()
+    root.addHandler(root_handler)
+    try:
+        setup_logging()
+        logging.getLogger('comet.potentials.pyace').info('one backend line')
+        logging.getLogger('gcmc').info('one workflow line')
+        assert 'one backend line' not in stream.getvalue()
+        assert 'one workflow line' not in stream.getvalue()
+        text = (tmp_path / 'comet_run.log').read_text()
+        assert text.count('one backend line') == 1
+        assert text.count('one workflow line') == 1
+    finally:
+        root.removeHandler(root_handler)
+        root_handler.close()
+        _reset_handlers()

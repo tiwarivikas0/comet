@@ -59,6 +59,21 @@ def build_energy_backend(config: RunConfig) -> EnergyBackend:
             calculator_factory=lambda: get_mace_calculator(model_dir),
         )
 
+    if config.energy_backend == "pyace":
+        from comet.potentials.pyace import build_pyace_backend
+
+        return build_pyace_backend(config.pyace)
+
+    if config.energy_backend == "franken":
+        from comet.potentials.franken import build_franken_backend
+
+        return build_franken_backend(config.franken)
+
+    if config.energy_backend == "nequip":
+        from comet.potentials.nequip import build_nequip_backend
+
+        return build_nequip_backend(config.nequip)
+
     if config.energy_backend == "orca":
         from comet.potentials.orca import compute_gas_energies_orca, get_energy_orca
 

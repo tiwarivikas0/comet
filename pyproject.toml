@@ -8,7 +8,7 @@ version = "0.3.1"
 description = "Constant pressure COntroller using METropolis algorithm workflows"
 authors = [{ name = "gbovolenta" }]
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.9"
 dependencies = [
     "ase",
     "numpy",
@@ -17,8 +17,12 @@ dependencies = [
     "pydantic>=2",
 ]
 
+# PyACE is installed separately from ICAMS/python-ace (see examples/pyace).
+# Do not resolve an unverified namesake package from PyPI.
 [project.optional-dependencies]
 mace = ["mace-torch"]
+franken = ["franken>=0.5,<0.6"]
+nequip = ["nequip>=0.19.1,<0.20"]
 
 [project.urls]
 Homepage = "https://example.com/comet"

@@ -132,7 +132,7 @@ def test_run_orchestration_with_stub_backend(tmp_path, monkeypatch):
     config_path = _write_fixture(tmp_path)
     # Replace the real backend factory so run() drives the stub end-to-end.
     monkeypatch.setattr(run_mod, "build_energy_backend", lambda config: _stub_backend())
-    # Keep the gcmc_run.log that run() creates inside the tmp dir.
+    # Keep the comet_run.log that run() creates inside the tmp dir.
     monkeypatch.chdir(tmp_path)
 
     rc = run_mod.run(str(config_path))
@@ -142,7 +142,7 @@ def test_run_orchestration_with_stub_backend(tmp_path, monkeypatch):
 
     # The final block states the convergence verdict explicitly: 2 steps
     # cannot bring 16 H2 to the target of 12, so the warning form appears.
-    log_text = (tmp_path / "gcmc_run.log").read_text()
+    log_text = (tmp_path / "comet_run.log").read_text()
     assert "Species not at their target counts: H2" in log_text
 
 

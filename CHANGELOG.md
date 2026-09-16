@@ -6,6 +6,15 @@ All notable changes to COMET are documented here. Format loosely follows
 ## [Unreleased]
 
 ### Added
+- PyACE CPU backend for ACE basis files, typed settings, GCMC/MD support,
+  and numerical validation example. ICAMS PyACE is installed separately.
+- Python 3.9 compatibility for the existing ACE environment (deferred thermo
+  annotations and updated package metadata; full suite tested).
+- Franken checkpoint backend, typed settings, optional dependency, GCMC/MD
+  support, bounded inference history, and numerical validation example.
+- Default workflow log renamed from `gcmc_run.log` to `comet_run.log` for all backends.
+- NequIP/Allegro compiled-model backend with typed `nequip` settings, optional
+  installation extra, shared ASE evaluation, GCMC/MD support, and validation example.
 - **Self-contained example folders** replace the single `examples/config.yaml`:
   `examples/pure_H2/` (H2/Fe at 150 bar, 723 K) and
   `examples/H2_N2_gas_mixture/` (H2:N2 = 2:1, 150 bar total, 723 K), each with

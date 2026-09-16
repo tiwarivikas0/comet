@@ -14,9 +14,10 @@ from typing import Dict, List, Literal, Optional
 from pydantic import BaseModel, ConfigDict, field_validator, model_validator
 
 from comet.config.io import load_config
+from comet.config.potentials import FrankenConfig, NequIPConfig, PyACEConfig
 
 PressureUnit = Literal["Pa", "bar", "atm", "torr"]
-EnergyBackend = Literal["mace", "orca"]
+EnergyBackend = Literal["mace", "orca", "nequip", "franken", "pyace"]
 
 
 class MDConfig(BaseModel):
@@ -48,6 +49,9 @@ class RunConfig(BaseModel):
 
     # --- backend ---
     energy_backend: EnergyBackend = "mace"
+    nequip: Optional[NequIPConfig] = None
+    franken: Optional[FrankenConfig] = None
+    pyace: Optional[PyACEConfig] = None
 
     # --- paths ---
     bdir: Path = Path(".")
@@ -165,6 +169,21 @@ class RunConfig(BaseModel):
 
         if self.energy_backend == "mace" and self.model_dir is None:
             raise ValueError("energy_backend 'mace' requires 'model_dir'")
+
+        if self.energy_backend == "nequip" and self.nequip is None:
+            raise ValueError("energy_backend 'nequip' requires a 'nequip' block")
+        if self.nequip is not None and self.energy_backend != "nequip":
+            raise ValueError("'nequip' settings require energy_backend: nequip")
+
+        if self.energy_backend == "franken" and self.franken is None:
+            raise ValueError("energy_backend 'franken' requires a 'franken' block")
+        if self.franken is not None and self.energy_backend != "franken":
+            raise ValueError("'franken' settings require energy_backend: franken")
+
+        if self.energy_backend == "pyace" and self.pyace is None:
+            raise ValueError("energy_backend 'pyace' requires a 'pyace' block")
+        if self.pyace is not None and self.energy_backend != "pyace":
+            raise ValueError("'pyace' settings require energy_backend: pyace")
 
         if self.max_steps is None:
             self.max_steps = self.steps

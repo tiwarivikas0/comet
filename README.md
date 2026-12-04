@@ -30,6 +30,7 @@ pip install -e .          # ORCA backend only
 pip install -e ".[mace]"  # + MACE backend (mace-torch)
 pip install -e ".[nequip]" # + compiled NequIP / Allegro models
 pip install -e ".[franken]" # + Franken checkpoints
+pip install -e ".[deepmd]" # + DeePMD-kit ASE calculator
 ```
 
 ## Quickstart
@@ -141,3 +142,20 @@ then install COMET in the same environment using `python -m pip install -e .`.
 See [the PyACE example](examples/pyace/README.md) for installation, basis formats,
 configuration, and numerical validation. COMET supports Python >=3.9; optional
 ML packages may require newer Python versions.
+
+## DeePMD potentials
+
+Select `energy_backend: deepmd` and provide a DeePMD-kit model:
+
+```yaml
+energy_backend: deepmd
+deepmd:
+  model_path: path/to/frozen_model.pb
+  # device: cpu  # optional; omit to use DeePMD-kit defaults
+```
+
+The DeePMD ASE calculator supplies energies for GCMC and, when its installed
+version exposes forces, can also drive ASE MD cycling. Install with
+`pip install -e ".[deepmd]"`; GPU users may need the DeePMD-kit build matching
+their accelerator and TensorFlow/PyTorch runtime. The model must support every
+element and structure COMET evaluates, including isolated gas molecules.

@@ -23,6 +23,10 @@ dependencies = [
 mace = ["mace-torch"]
 franken = ["franken>=0.5,<0.6"]
 nequip = ["nequip>=0.19.1,<0.20"]
+# DeePMD-kit wheels and accelerator support vary by platform; this extra
+# requests the standard CPU-capable package, while GPU users may install their
+# matching DeePMD-kit build separately.
+deepmd = ["deepmd-kit"]
 
 [project.urls]
 Homepage = "https://example.com/comet"

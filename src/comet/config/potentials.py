@@ -22,6 +22,15 @@ class NequIPConfig(BaseModel):
     length_units_to_A: float = Field(default=1.0, gt=0, allow_inf_nan=False)
 
 
+class DeepMDConfig(BaseModel):
+    """DeePMD model evaluated through its ASE calculator."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    model_path: Path
+    device: Optional[str] = None
+
+
 class FrankenConfig(BaseModel):
     """Franken checkpoint with embedded backbone metadata (ASE units)."""
 

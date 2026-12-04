@@ -74,6 +74,11 @@ def build_energy_backend(config: RunConfig) -> EnergyBackend:
 
         return build_nequip_backend(config.nequip)
 
+    if config.energy_backend == "deepmd":
+        from comet.potentials.deepmd import build_deepmd_backend
+
+        return build_deepmd_backend(config.deepmd)
+
     if config.energy_backend == "orca":
         from comet.potentials.orca import compute_gas_energies_orca, get_energy_orca
 

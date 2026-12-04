@@ -14,10 +14,10 @@ from typing import Dict, List, Literal, Optional
 from pydantic import BaseModel, ConfigDict, field_validator, model_validator
 
 from comet.config.io import load_config
-from comet.config.potentials import FrankenConfig, NequIPConfig, PyACEConfig
+from comet.config.potentials import DeepMDConfig, FrankenConfig, NequIPConfig, PyACEConfig
 
 PressureUnit = Literal["Pa", "bar", "atm", "torr"]
-EnergyBackend = Literal["mace", "orca", "nequip", "franken", "pyace"]
+EnergyBackend = Literal["mace", "orca", "nequip", "franken", "pyace", "deepmd"]
 
 
 class MDConfig(BaseModel):
@@ -50,6 +50,7 @@ class RunConfig(BaseModel):
     # --- backend ---
     energy_backend: EnergyBackend = "mace"
     nequip: Optional[NequIPConfig] = None
+    deepmd: Optional[DeepMDConfig] = None
     franken: Optional[FrankenConfig] = None
     pyace: Optional[PyACEConfig] = None
 
@@ -174,6 +175,11 @@ class RunConfig(BaseModel):
             raise ValueError("energy_backend 'nequip' requires a 'nequip' block")
         if self.nequip is not None and self.energy_backend != "nequip":
             raise ValueError("'nequip' settings require energy_backend: nequip")
+
+        if self.energy_backend == "deepmd" and self.deepmd is None:
+            raise ValueError("energy_backend 'deepmd' requires a 'deepmd' block")
+        if self.deepmd is not None and self.energy_backend != "deepmd":
+            raise ValueError("'deepmd' settings require energy_backend: deepmd")
 
         if self.energy_backend == "franken" and self.franken is None:
             raise ValueError("energy_backend 'franken' requires a 'franken' block")
